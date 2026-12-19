@@ -1,0 +1,1767 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>چک‌لیست و پوشه‌بندی شخصی من</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            vazir: ['Vazirmatn', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <!-- Google Fonts: Vazirmatn -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Vazirmatn', sans-serif;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.4);
+      border-radius: 9999px;
+    }
+    .dark ::-webkit-scrollbar-thumb {
+      background: rgba(71, 85, 105, 0.6);
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .animate-fade {
+      animation: fadeIn 0.24s ease-out forwards;
+    }
+    .animate-pop {
+      animation: popIn 0.18s ease-out forwards;
+    }
+    body.checklist-fullscreen header,
+    body.checklist-fullscreen #motivation-banner {
+      display: none !important;
+    }
+    body.checklist-fullscreen main {
+      max-width: 100% !important;
+      padding-top: 1.25rem !important;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200 selection:bg-indigo-500 selection:text-white">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-[70] flex flex-col gap-2 w-[92%] max-w-sm pointer-events-none"></div>
+
+  <!-- Status Question Modal: "این کار را انجام دادی؟" -->
+  <div id="status-modal-overlay" class="fixed inset-0 bg-slate-900/55 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-2xl w-full max-w-sm p-6 animate-pop text-center">
+      <div class="w-14 h-14 mx-auto mb-4 rounded-2xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+        <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+      </div>
+      <h3 class="text-lg font-extrabold mb-1.5">این کار را انجام دادی؟</h3>
+      <p id="status-modal-task-title" class="text-sm text-slate-700 dark:text-slate-200 bg-slate-50 dark:bg-slate-800/70 rounded-xl px-3.5 py-2.5 mb-2 border border-slate-100 dark:border-slate-800 break-words font-semibold"></p>
+      <p id="status-modal-task-note" class="text-xs text-slate-500 dark:text-slate-400 mb-5 hidden break-words"></p>
+
+      <div class="space-y-2.5 mt-4">
+        <button id="modal-btn-done" class="w-full py-3 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-lg shadow-emerald-600/20 flex items-center justify-center gap-2 transition active:scale-[0.98]">
+          <span>بله، انجام دادم</span>
+          <span class="text-base">✅</span>
+        </button>
+        <button id="modal-btn-missed" class="w-full py-3 px-4 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm shadow-lg shadow-rose-600/20 flex items-center justify-center gap-2 transition active:scale-[0.98]">
+          <span>نه، انجام ندادم</span>
+          <span class="text-base">❌</span>
+        </button>
+        <button id="modal-btn-pending" class="w-full py-2.5 px-4 rounded-2xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold text-xs flex items-center justify-center gap-1.5 transition">
+          <span>برگرداندن به در انتظار</span>
+          <span>⏳</span>
+        </button>
+      </div>
+      <button id="modal-btn-close" class="mt-4 text-xs text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition">بستن</button>
+    </div>
+  </div>
+
+  <!-- Create / Edit Folder Modal -->
+  <div id="folder-modal-overlay" class="fixed inset-0 bg-slate-900/55 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-2xl w-full max-w-md p-6 animate-pop">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="folder-modal-title" class="text-lg font-extrabold">ساخت پوشه جدید</h3>
+        <button id="folder-modal-close" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <form id="folder-form" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">نام پوشه</label>
+          <input id="folder-name-input" type="text" required placeholder="مثلاً: روز ۱، کارهای مهم، خرید..."
+            class="w-full px-4 py-3 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 transition" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-2">انتخاب آیکون</label>
+          <div id="folder-icon-picker" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-2">انتخاب رنگ پوشه</label>
+          <div id="folder-color-picker" class="flex flex-wrap gap-2.5"></div>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" id="folder-modal-cancel" class="px-4 py-2.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">انصراف</button>
+          <button type="submit" id="folder-submit-btn" class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg shadow-indigo-600/20 transition">ثبت پوشه</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Profile Photo & Display Name Modal -->
+  <div id="profile-modal-overlay" class="fixed inset-0 bg-slate-900/55 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-2xl w-full max-w-sm p-6 animate-pop">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-extrabold">پروفایل شخصی من</h3>
+        <button id="profile-modal-close" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="flex flex-col items-center gap-3 mb-5">
+        <div class="relative">
+          <div id="profile-preview-wrap" class="w-24 h-24 rounded-full bg-gradient-to-br from-indigo-100 to-violet-100 dark:from-indigo-950/70 dark:to-violet-950/70 border-2 border-indigo-200 dark:border-indigo-800 overflow-hidden flex items-center justify-center shadow-md">
+            <img id="profile-preview-img" src="" alt="پیش‌نمایش پروفایل" class="w-full h-full object-cover hidden" />
+            <svg id="profile-preview-placeholder" class="w-11 h-11 text-indigo-400 dark:text-indigo-500" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+            </svg>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-2">
+          <button type="button" id="profile-upload-btn" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm flex items-center gap-1.5 transition active:scale-95">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+            </svg>
+            انتخاب عکس جدید
+          </button>
+          <button type="button" id="profile-remove-photo-btn" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/50 dark:hover:bg-rose-900/60 text-rose-600 dark:text-rose-400 text-xs font-bold hidden transition">
+            حذف عکس
+          </button>
+        </div>
+        <p class="text-[11px] text-slate-400 text-center">عکس داخل مرورگر و فایل پشتیبان JSON ذخیره می‌شود.</p>
+      </div>
+
+      <form id="profile-form" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">نام نمایشی دلخواه</label>
+          <input id="profile-name-input" type="text" maxlength="40" placeholder="مثلاً: برنامه‌ریز علی"
+            class="w-full px-4 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 transition" />
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button type="button" id="profile-modal-cancel" class="px-4 py-2.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">انصراف</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg shadow-indigo-600/20 transition">ذخیره پروفایل</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  <input id="profile-photo-input" type="file" accept="image/*" class="hidden" />
+
+  <!-- Generic Confirm Modal -->
+  <div id="confirm-modal-overlay" class="fixed inset-0 bg-slate-900/55 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-2xl w-full max-w-sm p-6 animate-pop">
+      <h3 id="confirm-modal-title" class="text-base font-extrabold mb-2"></h3>
+      <p id="confirm-modal-desc" class="text-sm text-slate-500 dark:text-slate-400 mb-5 leading-relaxed"></p>
+      <div class="flex items-center justify-end gap-2">
+        <button id="confirm-cancel-btn" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">انصراف</button>
+        <button id="confirm-ok-btn" class="px-4 py-2 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white transition">تأیید و حذف</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fail Reason Modal (Mandatory for ❌ انجام نشد) -->
+  <div id="fail-reason-modal-overlay" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[60] hidden items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-900/60 rounded-3xl shadow-2xl w-full max-w-md p-6 animate-pop">
+      <div class="flex items-center gap-3 mb-3">
+        <div class="w-11 h-11 rounded-2xl bg-rose-100 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 flex items-center justify-center text-xl shrink-0">❌</div>
+        <div>
+          <h3 id="fail-reason-modal-title" class="text-base sm:text-lg font-extrabold">دلیل انجام ندادن کار چیست؟</h3>
+          <p id="fail-reason-task-title" class="text-xs text-slate-500 dark:text-slate-400 truncate max-w-[260px]"></p>
+        </div>
+      </div>
+
+      <form id="fail-reason-form" class="space-y-3">
+        <div>
+          <label for="fail-reason-input" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">
+            ثبت دلیل اجباری است (حداقل ۳ کاراکتر)
+          </label>
+          <textarea id="fail-reason-input" rows="3" required placeholder="مثلاً: خستگی زیاد، کمبود وقت، قطعی اینترنت..."
+            class="w-full px-4 py-3 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500 transition resize-none"></textarea>
+          <p id="fail-reason-error" class="text-xs font-semibold text-rose-600 dark:text-rose-400 mt-1.5 hidden">
+            لطفاً دلیل انجام ندادن را حداقل ۳ حرف بنویسید؛ بدون دلیل ثبت نمی‌شود.
+          </p>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button type="button" id="fail-reason-cancel-btn" class="px-4 py-2.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+            انصراف
+          </button>
+          <button type="submit" id="fail-reason-submit-btn" disabled
+            class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-rose-600 hover:bg-rose-700 disabled:bg-rose-300 dark:disabled:bg-rose-950/60 disabled:text-rose-100/70 disabled:cursor-not-allowed text-white shadow-lg shadow-rose-600/20 transition">
+            ثبت دلیل و رد کار
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Hidden File Input for JSON Import -->
+  <input id="import-json-input" type="file" accept="application/json,.json" class="hidden" />
+
+  <!-- Motivation Modal (Personal Quotes Only) -->
+  <div id="motivation-modal-overlay" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[60] hidden items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-amber-200/80 dark:border-amber-900/60 rounded-3xl shadow-2xl w-full max-w-lg p-5 sm:p-6 animate-pop max-h-[90vh] flex flex-col">
+      <div class="flex items-center justify-between gap-3 mb-4">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-white flex items-center justify-center text-lg shadow-md shadow-amber-500/20">
+            ✨
+          </div>
+          <div>
+            <h3 class="text-base sm:text-lg font-extrabold">جملات انگیزشی من</h3>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">انتخاب، کپی و مدیریت جملات شخصی</p>
+          </div>
+        </div>
+        <button id="motivation-modal-close" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition" aria-label="بستن">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Featured Quote Card -->
+      <div class="rounded-2xl bg-gradient-to-br from-amber-50 via-orange-50/70 to-indigo-50/60 dark:from-amber-950/35 dark:via-slate-800/80 dark:to-indigo-950/35 border border-amber-200/70 dark:border-amber-800/50 p-4 sm:p-5 mb-4">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <span id="quote-source-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/70 dark:text-amber-200">
+            جمله روز
+          </span>
+          <label class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-600 dark:text-slate-300 cursor-pointer select-none">
+            <input id="motivation-banner-toggle" type="checkbox" class="rounded accent-amber-500" />
+            <span>نمایش در صفحه اصلی</span>
+          </label>
+        </div>
+
+        <p id="active-quote-text" class="text-sm sm:text-base font-bold text-slate-800 dark:text-slate-100 leading-relaxed min-h-[3.2rem]"></p>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 mt-4 pt-3 border-t border-amber-200/60 dark:border-slate-700/70">
+          <div class="flex items-center gap-2">
+            <button type="button" id="next-quote-btn" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-sm transition active:scale-95">
+              تغییر جمله روز ✨
+            </button>
+            <button type="button" id="copy-quote-btn" class="px-3.5 py-2 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-xs font-bold transition active:scale-95">
+              کپی 📋
+            </button>
+          </div>
+          <span id="quote-counter" class="text-[11px] text-slate-500 dark:text-slate-400 font-semibold"></span>
+        </div>
+      </div>
+
+      <!-- Add / Edit Personal Quote Form -->
+      <form id="personal-quote-form" class="mb-4 space-y-2">
+        <div class="flex items-center justify-between">
+          <label id="personal-quote-form-label" for="personal-quote-input" class="text-xs font-bold text-slate-700 dark:text-slate-200">
+            افزودن جمله انگیزشی شخصی
+          </label>
+          <button type="button" id="cancel-edit-quote-btn" class="text-[11px] font-semibold text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hidden">
+            لغو ویرایش
+          </button>
+        </div>
+        <div class="flex gap-2">
+          <input id="personal-quote-input" type="text" maxlength="220" placeholder="جمله انگیزشی خودتان را بنویسید..."
+            class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 transition" />
+          <button type="submit" id="personal-quote-submit-btn" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold transition shrink-0">
+            افزودن
+          </button>
+        </div>
+      </form>
+
+      <!-- Personal Quotes Header -->
+      <div class="flex items-center justify-between mb-2.5">
+        <span class="text-xs font-extrabold text-slate-700 dark:text-slate-200">جملات شخصی من</span>
+        <span id="daily-quote-date-label" class="text-[11px] font-semibold text-amber-700 dark:text-amber-300"></span>
+      </div>
+
+      <!-- Scrollable List -->
+      <div id="quotes-list" class="overflow-y-auto space-y-2 pr-0.5 flex-1 min-h-[120px] max-h-56"></div>
+    </div>
+  </div>
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800">
+    <div class="max-w-5xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0 cursor-pointer" id="brand-home-btn" title="بازگشت به صفحه اصلی پوشه‌ها">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-indigo-500 to-violet-600 text-white flex items-center justify-center shadow-md shadow-indigo-500/25 shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="font-extrabold text-base sm:text-lg truncate">چک‌لیست و پوشه‌بندی شخصی من</h1>
+          <p id="header-date" class="text-[11px] text-slate-500 dark:text-slate-400 truncate"></p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <!-- Motivation Icon Button -->
+        <button id="open-motivation-btn" class="px-2.5 sm:px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/50 dark:hover:bg-amber-900/60 border border-amber-200/80 dark:border-amber-800/60 text-amber-700 dark:text-amber-300 text-xs font-bold flex items-center gap-1 transition active:scale-95" title="جملات انگیزشی">
+          <span>✨</span>
+          <span class="hidden sm:inline">انگیزه</span>
+        </button>
+
+        <!-- Personal Profile Button -->
+        <button id="open-profile-btn" class="flex items-center gap-2 p-1 pl-2.5 rounded-full bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700/80 border border-slate-200/70 dark:border-slate-700 transition active:scale-95" title="تنظیم عکس و نام پروفایل">
+          <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-full overflow-hidden bg-gradient-to-br from-indigo-500 to-violet-600 text-white flex items-center justify-center shrink-0 shadow-sm relative">
+            <img id="header-profile-img" src="" alt="عکس پروفایل" class="w-full h-full object-cover hidden" />
+            <svg id="header-profile-placeholder" class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+            </svg>
+          </div>
+          <span id="header-profile-name" class="text-xs font-bold text-slate-700 dark:text-slate-200 max-w-[90px] sm:max-w-[140px] truncate hidden sm:inline">پروفایل من</span>
+        </button>
+
+        <button id="theme-toggle-btn" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition" aria-label="تغییر تم">
+          <svg class="w-4 h-4 dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+          </svg>
+          <svg class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="max-w-5xl mx-auto px-4 py-5 sm:py-7 pb-16">
+
+    <!-- ==================== VIEW 1: HOME (FOLDERS LIST) ==================== -->
+    <div id="view-folders" class="space-y-5 animate-fade">
+
+      <!-- Optional Daily Motivation Banner -->
+      <section id="motivation-banner" class="bg-gradient-to-l from-amber-50 via-white to-indigo-50/70 dark:from-amber-950/30 dark:via-slate-900 dark:to-indigo-950/30 border border-amber-200/70 dark:border-amber-800/50 rounded-3xl px-4 py-3.5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-start sm:items-center gap-2.5 min-w-0">
+          <span class="w-9 h-9 rounded-2xl bg-amber-100 dark:bg-amber-900/60 text-amber-600 dark:text-amber-300 flex items-center justify-center text-base shrink-0">✨</span>
+          <div class="min-w-0">
+            <p class="text-[11px] font-bold text-amber-700 dark:text-amber-300">جمله انگیزشی روز</p>
+            <p id="banner-quote-text" class="text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 break-words"></p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 self-end sm:self-center shrink-0">
+          <button type="button" id="banner-next-quote-btn" class="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 hover:bg-amber-50 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-xs font-bold transition">
+            تغییر جمله روز
+          </button>
+          <button type="button" id="banner-open-modal-btn" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold transition">
+            انتخاب / مدیریت
+          </button>
+          <button type="button" id="banner-hide-btn" class="px-2.5 py-1.5 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold transition" title="مخفی کردن بنر">
+            مخفی
+          </button>
+        </div>
+      </section>
+
+      <!-- Global Stats Bar -->
+      <section class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-4 sm:p-5 shadow-sm space-y-4">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
+          <div class="rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/30 p-3 text-center border border-indigo-100 dark:border-indigo-900/50">
+            <p class="text-[11px] text-indigo-700 dark:text-indigo-300 mb-0.5">کل پوشه‌ها</p>
+            <p id="global-stat-folders" class="text-xl sm:text-2xl font-extrabold text-indigo-600 dark:text-indigo-400">۰</p>
+          </div>
+          <div class="rounded-2xl bg-slate-50 dark:bg-slate-800/70 p-3 text-center border border-slate-100 dark:border-slate-800">
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 mb-0.5">کل کارها</p>
+            <p id="global-stat-tasks" class="text-xl sm:text-2xl font-extrabold text-slate-800 dark:text-slate-100">۰</p>
+          </div>
+          <div class="rounded-2xl bg-emerald-50/80 dark:bg-emerald-950/30 p-3 text-center border border-emerald-100 dark:border-emerald-900/50">
+            <p class="text-[11px] text-emerald-700 dark:text-emerald-400 mb-0.5">کل انجام‌شده‌ها</p>
+            <p id="global-stat-done" class="text-xl sm:text-2xl font-extrabold text-emerald-600 dark:text-emerald-400">۰</p>
+          </div>
+          <div class="rounded-2xl bg-violet-50/80 dark:bg-violet-950/30 p-3 text-center border border-violet-100 dark:border-violet-900/50">
+            <p class="text-[11px] text-violet-700 dark:text-violet-400 mb-0.5">درصد پیشرفت کلی</p>
+            <p id="global-stat-percent" class="text-xl sm:text-2xl font-extrabold text-violet-600 dark:text-violet-400">۰٪</p>
+          </div>
+        </div>
+        <div class="w-full h-2.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+          <div id="global-progress-bar" class="h-full bg-gradient-to-l from-indigo-500 to-emerald-500 transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </section>
+
+      <!-- Folders Header & Actions -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg sm:text-xl font-extrabold">پوشه‌های من</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">روی هر پوشه کلیک کنید تا وارد چک‌لیست کارهای داخل آن شوید.</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="export-json-btn" class="px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-semibold transition">
+            پشتیبان‌گیری (JSON)
+          </button>
+          <button id="import-json-btn" class="px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-semibold transition">
+            بازیابی فایل
+          </button>
+          <button id="open-new-folder-btn" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold shadow-lg shadow-indigo-600/20 flex items-center gap-1.5 transition active:scale-[0.98]">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+            پوشه جدید
+          </button>
+        </div>
+      </div>
+
+      <!-- Folders Grid -->
+      <section id="folders-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></section>
+    </div>
+
+    <!-- ==================== VIEW 2: INSIDE A FOLDER (TASKS) ==================== -->
+    <div id="view-tasks" class="space-y-5 hidden animate-fade">
+
+      <!-- Breadcrumb & Back Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <button id="back-to-folders-btn" class="px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-bold flex items-center gap-1.5 transition shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+            بازگشت به پوشه‌ها
+          </button>
+          <div class="flex items-center gap-1.5 text-xs sm:text-sm text-slate-500 dark:text-slate-400 truncate">
+            <span class="hover:text-indigo-600 cursor-pointer" id="breadcrumb-home">پوشه‌ها</span>
+            <span>/</span>
+            <span id="breadcrumb-folder-name" class="font-extrabold text-slate-800 dark:text-slate-100 truncate"></span>
+          </div>
+        </div>
+
+        <button id="edit-current-folder-btn" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-semibold transition">
+          ویرایش پوشه
+        </button>
+      </div>
+
+      <!-- Current Folder Summary & Progress -->
+      <section id="folder-summary-card" class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-4 sm:p-5 shadow-sm space-y-3.5">
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div id="active-folder-icon" class="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl shrink-0"></div>
+            <div class="min-w-0">
+              <h2 id="active-folder-title" class="text-lg sm:text-xl font-extrabold truncate"></h2>
+              <p id="active-folder-subtitle" class="text-xs text-slate-500 dark:text-slate-400"></p>
+            </div>
+          </div>
+          <span id="folder-progress-pct" class="text-lg sm:text-xl font-extrabold text-emerald-600 dark:text-emerald-400 shrink-0">۰٪</span>
+        </div>
+
+        <div class="w-full h-3 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden flex">
+          <div id="folder-bar-done" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
+          <div id="folder-bar-missed" class="h-full bg-rose-400 transition-all duration-300" style="width: 0%"></div>
+        </div>
+
+        <div class="grid grid-cols-4 gap-2 text-center text-[11px]">
+          <div class="bg-slate-50 dark:bg-slate-800/70 rounded-xl py-2 px-1">
+            <span class="block text-slate-500 dark:text-slate-400">کل</span>
+            <span id="fstat-total" class="font-extrabold text-sm">۰</span>
+          </div>
+          <div class="bg-emerald-50 dark:bg-emerald-950/30 rounded-xl py-2 px-1">
+            <span class="block text-emerald-700 dark:text-emerald-400">انجام‌شده</span>
+            <span id="fstat-done" class="font-extrabold text-sm text-emerald-600 dark:text-emerald-400">۰</span>
+          </div>
+          <div class="bg-rose-50 dark:bg-rose-950/30 rounded-xl py-2 px-1">
+            <span class="block text-rose-700 dark:text-rose-400">انجام‌نشده</span>
+            <span id="fstat-missed" class="font-extrabold text-sm text-rose-600 dark:text-rose-400">۰</span>
+          </div>
+          <div class="bg-indigo-50 dark:bg-indigo-950/30 rounded-xl py-2 px-1">
+            <span class="block text-indigo-700 dark:text-indigo-400">در انتظار</span>
+            <span id="fstat-pending" class="font-extrabold text-sm text-indigo-600 dark:text-indigo-400">۰</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Add Task Form -->
+      <section class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-4 sm:p-5 shadow-sm">
+        <form id="task-form" class="space-y-3">
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <input id="task-title-input" type="text" required placeholder="عنوان کار جدید را بنویسید... (مثلاً: تماس با دکتر)"
+              class="flex-1 px-4 py-3 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 transition" />
+            <button type="submit"
+              class="sm:w-36 py-3 px-5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-lg shadow-indigo-600/20 flex items-center justify-center gap-1.5 transition active:scale-[0.98] shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+              ثبت کار
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <select id="task-priority-input" class="px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="low">اولویت: کم</option>
+              <option value="medium" selected>اولویت: متوسط</option>
+              <option value="high">اولویت: زیاد</option>
+            </select>
+
+            <input id="task-note-input" type="text" placeholder="یادداشت کوتاه (اختیاری)"
+              class="sm:col-span-2 px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+        </form>
+      </section>
+
+      <!-- Filters & Search Inside Folder -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0">
+          <button data-filter="all" class="filter-btn px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition bg-indigo-600 text-white shadow-sm">همه</button>
+          <button data-filter="done" class="filter-btn px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300">انجام‌شده ✅</button>
+          <button data-filter="missed" class="filter-btn px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300">انجام‌نشده ❌</button>
+          <button data-filter="pending" class="filter-btn px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300">در انتظار ⏳</button>
+        </div>
+
+        <div class="relative w-full md:w-64">
+          <svg class="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+          </svg>
+          <input id="task-search-input" type="text" placeholder="جستجو در کارهای این پوشه..."
+            class="w-full pr-10 pl-4 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+      </div>
+
+      <p class="text-xs text-slate-500 dark:text-slate-400">
+        💡 روی عنوان هر کار کلیک کنید تا پنجره تأییدیه <strong>«این کار را انجام دادی؟»</strong> باز شود.
+      </p>
+
+      <!-- Tasks Container -->
+      <section id="tasks-list" class="space-y-2.5"></section>
+    </div>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // ساختار آماده برای اتصال به Firebase (جهت همگام‌سازی بین گوشی و لپ‌تاپ)
+    // =========================================================================
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_PROJECT.firebaseapp.com",
+      projectId: "YOUR_PROJECT_ID",
+      storageBucket: "YOUR_PROJECT.appspot.com",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    };
+
+    const STORAGE_KEY = 'personal_folder_checklist_v1';
+    const THEME_KEY = 'personal_folder_checklist_theme_v1';
+
+    const $ = (id) => document.getElementById(id);
+
+    const PERSIAN_DIGITS = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
+    function toFaNum(val) {
+      return String(val ?? '').replace(/\d/g, (d) => PERSIAN_DIGITS[Number(d)]);
+    }
+
+    function applyTheme() {
+      const saved = localStorage.getItem(THEME_KEY);
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const isDark = saved ? saved === 'dark' : prefersDark;
+      document.documentElement.classList.toggle('dark', isDark);
+    }
+
+    function renderDate() {
+      const el = $('header-date');
+      if (!el) return;
+      try {
+        const formatted = new Intl.DateTimeFormat('fa-IR', {
+          weekday: 'long',
+          year: 'numeric',
+          month: 'long',
+          day: 'numeric'
+        }).format(new Date());
+        el.textContent = formatted;
+      } catch {
+        el.textContent = new Date().toLocaleDateString();
+      }
+    }
+
+    function enterFolder(folderId) {
+      activeFolderId = folderId;
+      currentFilter = 'all';
+      searchQuery = '';
+      if ($('task-search-input')) $('task-search-input').value = '';
+      updateFilterButtons();
+      $('view-folders').classList.add('hidden');
+      $('view-tasks').classList.remove('hidden');
+      renderTasksView();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function goHome() {
+      activeFolderId = null;
+      $('view-tasks').classList.add('hidden');
+      $('view-folders').classList.remove('hidden');
+      renderFoldersView();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    $('theme-toggle-btn')?.addEventListener('click', () => {
+      const nextDark = !document.documentElement.classList.contains('dark');
+      document.documentElement.classList.toggle('dark', nextDark);
+      localStorage.setItem(THEME_KEY, nextDark ? 'dark' : 'light');
+    });
+
+    $('brand-home-btn')?.addEventListener('click', goHome);
+    $('back-to-folders-btn')?.addEventListener('click', goHome);
+    $('breadcrumb-home')?.addEventListener('click', goHome);
+
+    $('edit-current-folder-btn')?.addEventListener('click', () => {
+      const folder = getActiveFolder();
+      if (folder) openFolderModal(folder);
+    });
+
+    const FOLDER_COLORS = [
+      { id: 'indigo', label: 'نیلی', bg: 'bg-indigo-100 dark:bg-indigo-950/60', text: 'text-indigo-600 dark:text-indigo-400', dot: 'bg-indigo-500', border: 'border-indigo-200 dark:border-indigo-900/60' },
+      { id: 'emerald', label: 'سبز', bg: 'bg-emerald-100 dark:bg-emerald-950/60', text: 'text-emerald-600 dark:text-emerald-400', dot: 'bg-emerald-500', border: 'border-emerald-200 dark:border-emerald-900/60' },
+      { id: 'rose', label: 'رز', bg: 'bg-rose-100 dark:bg-rose-950/60', text: 'text-rose-600 dark:text-rose-400', dot: 'bg-rose-500', border: 'border-rose-200 dark:border-rose-900/60' },
+      { id: 'amber', label: 'کهربایی', bg: 'bg-amber-100 dark:bg-amber-950/60', text: 'text-amber-600 dark:text-amber-400', dot: 'bg-amber-500', border: 'border-amber-200 dark:border-amber-900/60' },
+      { id: 'sky', label: 'آبی', bg: 'bg-sky-100 dark:bg-sky-950/60', text: 'text-sky-600 dark:text-sky-400', dot: 'bg-sky-500', border: 'border-sky-200 dark:border-sky-900/60' },
+      { id: 'violet', label: 'بنفش', bg: 'bg-violet-100 dark:bg-violet-950/60', text: 'text-violet-600 dark:text-violet-400', dot: 'bg-violet-500', border: 'border-violet-200 dark:border-violet-900/60' },
+    ];
+
+    const FOLDER_ICONS = ['📁', '📅', '⭐', '📚', '💼', '🏋️', '🛒', '🎯', '🏠', '💡'];
+
+    const PRIORITY_META = {
+      low: { label: 'کم', cls: 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300' },
+      medium: { label: 'متوسط', cls: 'bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300' },
+      high: { label: 'زیاد', cls: 'bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300' },
+    };
+
+    let state = {
+      folders: [],
+      profile: {
+        name: 'پروفایل من',
+        photo: ''
+      },
+      motivation: {
+        personalQuotes: [],
+        dailyQuotesByDate: {},
+        showBanner: true
+      }
+    };
+    let activeFolderId = null;
+    let currentFilter = 'all';
+    let searchQuery = '';
+    let editingFolderId = null;
+    let selectedColor = 'indigo';
+    let selectedIcon = '📁';
+    let activeTaskIdForModal = null;
+    let confirmCallback = null;
+    let draftProfilePhoto = '';
+    let pendingFailTaskId = null;
+    let pendingFailMode = 'status';
+    let editingPersonalQuoteId = null;
+
+    function getColorMeta(colorId) {
+      return FOLDER_COLORS.find(c => c.id === colorId) || FOLDER_COLORS[0];
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function showToast(msg, type = 'success') {
+      const container = $('toast-container');
+      const el = document.createElement('div');
+      const colors = {
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-rose-600 text-white',
+        info: 'bg-slate-800 text-white dark:bg-slate-100 dark:text-slate-900'
+      };
+      el.className = `${colors[type] || colors.info} px-4 py-3 rounded-2xl shadow-xl text-xs sm:text-sm font-semibold text-center animate-fade pointer-events-auto`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.2s ease';
+        setTimeout(() => el.remove(), 200);
+      }, 2400);
+    }
+
+    function openConfirm(title, desc, onOk) {
+      $('confirm-modal-title').textContent = title;
+      $('confirm-modal-desc').textContent = desc;
+      confirmCallback = onOk;
+      $('confirm-modal-overlay').classList.remove('hidden');
+      $('confirm-modal-overlay').classList.add('flex');
+    }
+    function closeConfirm() {
+      $('confirm-modal-overlay').classList.add('hidden');
+      $('confirm-modal-overlay').classList.remove('flex');
+      confirmCallback = null;
+    }
+    $('confirm-cancel-btn').addEventListener('click', closeConfirm);
+    $('confirm-modal-overlay').addEventListener('click', (e) => {
+      if (e.target === $('confirm-modal-overlay')) closeConfirm();
+    });
+    $('confirm-ok-btn').addEventListener('click', () => {
+      if (typeof confirmCallback === 'function') {
+        const fn = confirmCallback;
+        closeConfirm();
+        fn();
+      } else {
+        closeConfirm();
+      }
+    });
+
+    function getTodayKey() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function normalizeMotivation(rawMotivation) {
+      const m = rawMotivation && typeof rawMotivation === 'object' ? rawMotivation : {};
+      const personalQuotes = Array.isArray(m.personalQuotes)
+        ? m.personalQuotes.filter(q => q && typeof q.text === 'string' && q.text.trim())
+        : [];
+      const dailyQuotesByDate = (m.dailyQuotesByDate && typeof m.dailyQuotesByDate === 'object' && !Array.isArray(m.dailyQuotesByDate))
+        ? m.dailyQuotesByDate
+        : {};
+      return {
+        personalQuotes,
+        dailyQuotesByDate,
+        showBanner: typeof m.showBanner === 'boolean' ? m.showBanner : true
+      };
+    }
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.folders)) {
+            state = {
+              folders: parsed.folders,
+              profile: {
+                name: (parsed.profile && parsed.profile.name) ? parsed.profile.name : 'پروفایل من',
+                photo: (parsed.profile && parsed.profile.photo) ? parsed.profile.photo : ''
+              },
+              motivation: normalizeMotivation(parsed.motivation)
+            };
+            return;
+          }
+        }
+      } catch {}
+      state = {
+        profile: {
+          name: 'پروفایل من',
+          photo: ''
+        },
+        motivation: {
+          personalQuotes: [],
+          dailyQuotesByDate: {},
+          showBanner: true
+        },
+        folders: [
+          {
+            id: 'f-day1',
+            name: 'روز ۱',
+            icon: '📅',
+            color: 'indigo',
+            createdAt: Date.now() - 300000,
+            tasks: [
+              { id: 't-101', title: 'مرور برنامه صبح و نوشیدن آب', priority: 'medium', note: 'شروع پرانرژی روز', status: 'done', createdAt: Date.now() - 200000 },
+              { id: 't-102', title: '۳۰ دقیقه مطالعه یا یادگیری زبان', priority: 'high', note: 'فصل دوم کتاب یا ویدیو آموزشی', status: 'pending', createdAt: Date.now() - 100000 },
+              { id: 't-103', title: 'پیاده‌روی عصرانه', priority: 'medium', note: 'حداقل ۲۰ دقیقه', status: 'missed', createdAt: Date.now() - 50000 }
+            ]
+          },
+          {
+            id: 'f-day2',
+            name: 'روز ۲',
+            icon: '🎯',
+            color: 'emerald',
+            createdAt: Date.now() - 200000,
+            tasks: [
+              { id: 't-201', title: 'جمع‌بندی کارهای عقب‌افتاده', priority: 'high', note: '', status: 'pending', createdAt: Date.now() - 40000 }
+            ]
+          },
+          {
+            id: 'f-important',
+            name: 'کارهای مهم',
+            icon: '⭐',
+            color: 'amber',
+            createdAt: Date.now() - 100000,
+            tasks: [
+              { id: 't-301', title: 'تهیه نسخه پشتیبان از فایل‌ها', priority: 'high', note: 'از دکمه پشتیبان‌گیری JSON استفاده کن', status: 'pending', createdAt: Date.now() - 20000 }
+            ]
+          }
+        ]
+      };
+      saveData();
+    }
+
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function renderPickers() {
+      const iconBox = $('folder-icon-picker');
+      iconBox.innerHTML = '';
+      FOLDER_ICONS.forEach(icon => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = icon;
+        b.className = `w-10 h-10 rounded-xl text-lg flex items-center justify-center transition ${
+          selectedIcon === icon
+            ? 'bg-indigo-100 dark:bg-indigo-900/60 ring-2 ring-indigo-500 scale-105'
+            : 'bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700'
+        }`;
+        b.addEventListener('click', () => {
+          selectedIcon = icon;
+          renderPickers();
+        });
+        iconBox.appendChild(b);
+      });
+
+      const colorBox = $('folder-color-picker');
+      colorBox.innerHTML = '';
+      FOLDER_COLORS.forEach(c => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.title = c.label;
+        b.className = `w-8 h-8 rounded-full ${c.dot} transition ${
+          selectedColor === c.id ? 'ring-2 ring-offset-2 ring-indigo-500 dark:ring-offset-slate-900 scale-110' : 'opacity-80 hover:opacity-100'
+        }`;
+        b.addEventListener('click', () => {
+          selectedColor = c.id;
+          renderPickers();
+        });
+        colorBox.appendChild(b);
+      });
+    }
+
+    function openFolderModal(folder = null) {
+      if (folder) {
+        editingFolderId = folder.id;
+        $('folder-modal-title').textContent = 'ویرایش پوشه';
+        $('folder-submit-btn').textContent = 'ذخیره تغییرات';
+        $('folder-name-input').value = folder.name;
+        selectedColor = folder.color || 'indigo';
+        selectedIcon = folder.icon || '📁';
+      } else {
+        editingFolderId = null;
+        $('folder-modal-title').textContent = 'ساخت پوشه جدید';
+        $('folder-submit-btn').textContent = 'ثبت پوشه';
+        $('folder-name-input').value = '';
+        selectedColor = 'indigo';
+        selectedIcon = '📁';
+      }
+      renderPickers();
+      $('folder-modal-overlay').classList.remove('hidden');
+      $('folder-modal-overlay').classList.add('flex');
+      setTimeout(() => $('folder-name-input').focus(), 60);
+    }
+
+    function closeFolderModal() {
+      $('folder-modal-overlay').classList.add('hidden');
+      $('folder-modal-overlay').classList.remove('flex');
+      editingFolderId = null;
+    }
+
+    $('open-new-folder-btn').addEventListener('click', () => openFolderModal(null));
+    $('folder-modal-close').addEventListener('click', closeFolderModal);
+    $('folder-modal-cancel').addEventListener('click', closeFolderModal);
+    $('folder-modal-overlay').addEventListener('click', (e) => {
+      if (e.target === $('folder-modal-overlay')) closeFolderModal();
+    });
+
+    $('folder-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = $('folder-name-input').value.trim();
+      if (!name) return;
+
+      if (editingFolderId) {
+        const f = state.folders.find(x => x.id === editingFolderId);
+        if (f) {
+          f.name = name;
+          f.color = selectedColor;
+          f.icon = selectedIcon;
+          saveData();
+          showToast('پوشه ویرایش شد', 'success');
+        }
+      } else {
+        state.folders.unshift({
+          id: 'f-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+          name,
+          color: selectedColor,
+          icon: selectedIcon,
+          createdAt: Date.now(),
+          tasks: []
+        });
+        saveData();
+        showToast(`پوشه «${name}» ساخته شد`, 'success');
+      }
+      closeFolderModal();
+      renderCurrentView();
+    });
+
+    function openStatusModal(task) {
+      activeTaskIdForModal = task.id;
+      $('status-modal-task-title').textContent = task.title;
+      const noteEl = $('status-modal-task-note');
+      if (task.note && task.note.trim()) {
+        noteEl.textContent = task.note;
+        noteEl.classList.remove('hidden');
+      } else {
+        noteEl.classList.add('hidden');
+      }
+      $('status-modal-overlay').classList.remove('hidden');
+      $('status-modal-overlay').classList.add('flex');
+    }
+
+    function closeStatusModal() {
+      $('status-modal-overlay').classList.add('hidden');
+      $('status-modal-overlay').classList.remove('flex');
+      activeTaskIdForModal = null;
+    }
+
+    $('modal-btn-close').addEventListener('click', closeStatusModal);
+    $('status-modal-overlay').addEventListener('click', (e) => {
+      if (e.target === $('status-modal-overlay')) closeStatusModal();
+    });
+    $('modal-btn-done').addEventListener('click', () => {
+      if (activeTaskIdForModal) setTaskStatus(activeTaskIdForModal, 'done');
+      closeStatusModal();
+    });
+    $('modal-btn-missed').addEventListener('click', () => {
+      if (!activeTaskIdForModal) return;
+      const taskId = activeTaskIdForModal;
+      closeStatusModal();
+      openFailReasonModal(taskId, 'status');
+    });
+    $('modal-btn-pending').addEventListener('click', () => {
+      if (activeTaskIdForModal) setTaskStatus(activeTaskIdForModal, 'pending');
+      closeStatusModal();
+    });
+
+    function validateFailReasonInput() {
+      const val = $('fail-reason-input').value.trim();
+      const isValid = val.length >= 3;
+      $('fail-reason-submit-btn').disabled = !isValid;
+      if (isValid) {
+        $('fail-reason-error').classList.add('hidden');
+      }
+      return isValid;
+    }
+
+    function openFailReasonModal(taskId, mode = 'status') {
+      const folder = getActiveFolder();
+      if (!folder) return;
+      const task = folder.tasks.find(x => x.id === taskId);
+      if (!task) return;
+
+      pendingFailTaskId = taskId;
+      pendingFailMode = mode;
+
+      $('fail-reason-task-title').textContent = `کار: ${task.title}`;
+      $('fail-reason-modal-title').textContent = mode === 'edit'
+        ? 'ویرایش دلیل انجام ندادن'
+        : 'دلیل انجام ندادن کار چیست؟';
+      $('fail-reason-submit-btn').textContent = mode === 'edit'
+        ? 'ذخیره دلیل جدید'
+        : 'ثبت دلیل و رد کار';
+
+      $('fail-reason-input').value = task.failReason || '';
+      $('fail-reason-error').classList.add('hidden');
+      validateFailReasonInput();
+
+      $('fail-reason-modal-overlay').classList.remove('hidden');
+      $('fail-reason-modal-overlay').classList.add('flex');
+      setTimeout(() => $('fail-reason-input').focus(), 60);
+    }
+
+    function closeFailReasonModal() {
+      $('fail-reason-modal-overlay').classList.add('hidden');
+      $('fail-reason-modal-overlay').classList.remove('flex');
+      pendingFailTaskId = null;
+      pendingFailMode = 'status';
+      $('fail-reason-input').value = '';
+      $('fail-reason-error').classList.add('hidden');
+    }
+
+    $('fail-reason-input').addEventListener('input', validateFailReasonInput);
+    $('fail-reason-cancel-btn').addEventListener('click', closeFailReasonModal);
+    $('fail-reason-modal-overlay').addEventListener('click', (e) => {
+      if (e.target === $('fail-reason-modal-overlay')) closeFailReasonModal();
+    });
+
+    $('fail-reason-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const reason = $('fail-reason-input').value.trim();
+      if (reason.length < 3) {
+        $('fail-reason-error').classList.remove('hidden');
+        $('fail-reason-submit-btn').disabled = true;
+        showToast('ثبت بدون دلیل معتبر امکان‌پذیر نیست.', 'error');
+        return;
+      }
+
+      const folder = getActiveFolder();
+      if (!folder || !pendingFailTaskId) return;
+      const task = folder.tasks.find(x => x.id === pendingFailTaskId);
+      if (!task) return;
+
+      task.failReason = reason;
+      task.status = 'missed';
+      saveData();
+
+      const wasEdit = pendingFailMode === 'edit';
+      closeFailReasonModal();
+      renderTasksView();
+      showToast(wasEdit ? 'دلیل انجام ندادن ویرایش شد ✏️' : 'دلیل ثبت و کار رد شد ❌', wasEdit ? 'info' : 'error');
+    });
+
+    function renderProfileHeader() {
+      const name = (state.profile && state.profile.name && state.profile.name.trim()) ? state.profile.name.trim() : 'پروفایل من';
+      const photo = (state.profile && state.profile.photo) ? state.profile.photo : '';
+      $('header-profile-name').textContent = name;
+
+      if (photo) {
+        $('header-profile-img').src = photo;
+        $('header-profile-img').classList.remove('hidden');
+        $('header-profile-placeholder').classList.add('hidden');
+      } else {
+        $('header-profile-img').src = '';
+        $('header-profile-img').classList.add('hidden');
+        $('header-profile-placeholder').classList.remove('hidden');
+      }
+    }
+
+    function renderProfilePreview() {
+      if (draftProfilePhoto) {
+        $('profile-preview-img').src = draftProfilePhoto;
+        $('profile-preview-img').classList.remove('hidden');
+        $('profile-preview-placeholder').classList.add('hidden');
+        $('profile-remove-photo-btn').classList.remove('hidden');
+      } else {
+        $('profile-preview-img').src = '';
+        $('profile-preview-img').classList.add('hidden');
+        $('profile-preview-placeholder').classList.remove('hidden');
+        $('profile-remove-photo-btn').classList.add('hidden');
+      }
+    }
+
+    function openProfileModal() {
+      draftProfilePhoto = (state.profile && state.profile.photo) ? state.profile.photo : '';
+      $('profile-name-input').value = (state.profile && state.profile.name) ? state.profile.name : '';
+      renderProfilePreview();
+      $('profile-modal-overlay').classList.remove('hidden');
+      $('profile-modal-overlay').classList.add('flex');
+    }
+
+    function closeProfileModal() {
+      $('profile-modal-overlay').classList.add('hidden');
+      $('profile-modal-overlay').classList.remove('flex');
+    }
+
+    $('open-profile-btn').addEventListener('click', openProfileModal);
+    $('profile-modal-close').addEventListener('click', closeProfileModal);
+    $('profile-modal-cancel').addEventListener('click', closeProfileModal);
+    $('profile-modal-overlay').addEventListener('click', (e) => {
+      if (e.target === $('profile-modal-overlay')) closeProfileModal();
+    });
+
+    $('profile-upload-btn').addEventListener('click', () => {
+      $('profile-photo-input').click();
+    });
+
+    $('profile-photo-input').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      if (!file.type.startsWith('image/')) {
+        showToast('لطفاً یک فایل تصویر انتخاب کنید.', 'error');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        draftProfilePhoto = reader.result;
+        renderProfilePreview();
+      };
+      reader.readAsDataURL(file);
+      e.target.value = '';
+    });
+
+    $('profile-remove-photo-btn').addEventListener('click', () => {
+      draftProfilePhoto = '';
+      renderProfilePreview();
+    });
+
+    $('profile-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      state.profile = {
+        name: $('profile-name-input').value.trim() || 'پروفایل من',
+        photo: draftProfilePhoto
+      };
+      saveData();
+      renderProfileHeader();
+      closeProfileModal();
+      showToast('پروفایل ذخیره شد ✅', 'success');
+    });
+
+    function getTodayQuoteInfo() {
+      state.motivation = normalizeMotivation(state.motivation);
+      const todayKey = getTodayKey();
+      const quotes = state.motivation.personalQuotes;
+      const selectedId = state.motivation.dailyQuotesByDate[todayKey];
+      const index = selectedId ? quotes.findIndex(q => q.id === selectedId) : -1;
+
+      if (index !== -1) {
+        return {
+          text: quotes[index].text,
+          quoteId: quotes[index].id,
+          index,
+          total: quotes.length,
+          hasQuote: true,
+          todayKey
+        };
+      }
+
+      return {
+        text: 'هنوز جمله انگیزشی امروز را انتخاب نکرده‌اید. از بخش «انتخاب / مدیریت» یک جمله شخصی ثبت یا انتخاب کنید.',
+        quoteId: null,
+        index: -1,
+        total: quotes.length,
+        hasQuote: false,
+        todayKey
+      };
+    }
+
+    function setQuoteForToday(quoteId) {
+      const target = state.motivation.personalQuotes.find(q => q.id === quoteId);
+      if (!target) return;
+      const todayKey = getTodayKey();
+      state.motivation.dailyQuotesByDate[todayKey] = target.id;
+      saveData();
+      renderMotivationBanner();
+      renderMotivationModal();
+      showToast('جمله انگیزشی امروز ثبت شد ✨', 'success');
+    }
+
+    function renderMotivationBanner() {
+      const banner = $('motivation-banner');
+      if (!banner) return;
+      if (!state.motivation.showBanner) {
+        banner.classList.add('hidden');
+        return;
+      }
+      banner.classList.remove('hidden');
+      const info = getTodayQuoteInfo();
+      $('banner-quote-text').textContent = info.text;
+    }
+
+    function renderMotivationModal() {
+      const info = getTodayQuoteInfo();
+      $('active-quote-text').textContent = info.text;
+      $('quote-source-badge').textContent = info.hasQuote ? 'جمله انگیزشی امروز' : 'در انتظار انتخاب';
+      $('quote-counter').textContent = info.hasQuote
+        ? `جمله ${toFaNum(info.index + 1)} از ${toFaNum(info.total)}`
+        : `${toFaNum(info.total)} جمله شخصی`;
+      $('daily-quote-date-label').textContent = `تاریخ امروز: ${toFaNum(info.todayKey)}`;
+      $('motivation-banner-toggle').checked = Boolean(state.motivation.showBanner);
+
+      const list = $('quotes-list');
+      list.innerHTML = '';
+
+      const quotes = state.motivation.personalQuotes;
+      if (quotes.length === 0) {
+        list.innerHTML = `
+          <div class="text-center py-6 px-3 rounded-2xl border border-dashed border-slate-200 dark:border-slate-800 text-xs text-slate-400">
+            هیچ جمله پیش‌فرضی وجود ندارد. اولین جمله انگیزشی شخصی خودتان را در کادر بالا بنویسید تا هر روز آن را بخوانید.
+          </div>
+        `;
+        return;
+      }
+
+      quotes.forEach((q) => {
+        const isSelectedForToday = info.quoteId === q.id;
+        const row = document.createElement('div');
+        row.className = `p-3 rounded-2xl border flex items-start justify-between gap-2.5 transition ${
+          isSelectedForToday
+            ? 'bg-amber-50/90 dark:bg-amber-950/35 border-amber-300 dark:border-amber-700'
+            : 'bg-slate-50 dark:bg-slate-800/60 border-slate-200/70 dark:border-slate-700/70'
+        }`;
+        row.innerHTML = `
+          <p class="text-xs sm:text-sm font-medium text-slate-800 dark:text-slate-100 break-words flex-1">${escapeHtml(q.text)}</p>
+          <div class="flex items-center gap-1 shrink-0">
+            <button type="button" class="btn-select-quote px-2.5 py-1 rounded-lg text-[11px] font-bold transition ${
+              isSelectedForToday
+                ? 'bg-amber-500 text-white'
+                : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:bg-amber-50 dark:hover:bg-slate-700'
+            }">${isSelectedForToday ? 'جمله امروز' : 'انتخاب برای امروز'}</button>
+            <button type="button" class="btn-edit-quote px-2 py-1 rounded-lg text-[11px] font-semibold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-300 hover:opacity-85 transition">ویرایش</button>
+            <button type="button" class="btn-del-quote px-2 py-1 rounded-lg text-[11px] font-semibold bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-300 hover:opacity-85 transition">حذف</button>
+          </div>
+        `;
+
+        row.querySelector('.btn-select-quote').addEventListener('click', () => {
+          setQuoteForToday(q.id);
+        });
+
+        row.querySelector('.btn-edit-quote').addEventListener('click', () => {
+          editingPersonalQuoteId = q.id;
+          $('personal-quote-input').value = q.text;
+          $('personal-quote-form-label').textContent = 'ویرایش جمله انگیزشی شخصی';
+          $('personal-quote-submit-btn').textContent = 'ذخیره';
+          $('cancel-edit-quote-btn').classList.remove('hidden');
+          $('personal-quote-input').focus();
+        });
+
+        row.querySelector('.btn-del-quote').addEventListener('click', () => {
+          state.motivation.personalQuotes = state.motivation.personalQuotes.filter(item => item.id !== q.id);
+          Object.keys(state.motivation.dailyQuotesByDate).forEach(dateKey => {
+            if (state.motivation.dailyQuotesByDate[dateKey] === q.id) {
+              delete state.motivation.dailyQuotesByDate[dateKey];
+            }
+          });
+          if (editingPersonalQuoteId === q.id) resetPersonalQuoteForm();
+          saveData();
+          renderMotivationBanner();
+          renderMotivationModal();
+          showToast('جمله شخصی حذف شد', 'info');
+        });
+
+        list.appendChild(row);
+      });
+    }
+
+    function resetPersonalQuoteForm() {
+      editingPersonalQuoteId = null;
+      $('personal-quote-input').value = '';
+      $('personal-quote-form-label').textContent = 'افزودن جمله انگیزشی شخصی';
+      $('personal-quote-submit-btn').textContent = 'افزودن';
+      $('cancel-edit-quote-btn').classList.add('hidden');
+    }
+
+    function nextQuote() {
+      const quotes = state.motivation.personalQuotes;
+      if (quotes.length === 0) {
+        showToast('ابتدا یک جمله انگیزشی شخصی اضافه کنید.', 'info');
+        return;
+      }
+      const info = getTodayQuoteInfo();
+      const nextIndex = info.index === -1 ? 0 : (info.index + 1) % quotes.length;
+      setQuoteForToday(quotes[nextIndex].id);
+    }
+
+    function copyActiveQuote() {
+      const info = getTodayQuoteInfo();
+      if (!info.hasQuote) {
+        showToast('ابتدا جمله امروز را انتخاب کنید.', 'info');
+        return;
+      }
+      const text = info.text;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('جمله کپی شد 📋', 'success')).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('جمله کپی شد 📋', 'success');
+      } catch {
+        showToast('امکان کپی خودکار وجود ندارد.', 'error');
+      }
+      ta.remove();
+    }
+
+    function openMotivationModal() {
+      renderMotivationModal();
+      $('motivation-modal-overlay').classList.remove('hidden');
+      $('motivation-modal-overlay').classList.add('flex');
+    }
+
+    function closeMotivationModal() {
+      $('motivation-modal-overlay').classList.add('hidden');
+      $('motivation-modal-overlay').classList.remove('flex');
+      resetPersonalQuoteForm();
+    }
+
+    $('open-motivation-btn').addEventListener('click', openMotivationModal);
+    $('banner-open-modal-btn').addEventListener('click', openMotivationModal);
+    $('motivation-modal-close').addEventListener('click', closeMotivationModal);
+    $('motivation-modal-overlay').addEventListener('click', (e) => {
+      if (e.target === $('motivation-modal-overlay')) closeMotivationModal();
+    });
+    $('next-quote-btn').addEventListener('click', nextQuote);
+    $('banner-next-quote-btn').addEventListener('click', nextQuote);
+    $('copy-quote-btn').addEventListener('click', copyActiveQuote);
+    $('cancel-edit-quote-btn').addEventListener('click', resetPersonalQuoteForm);
+
+    $('banner-hide-btn').addEventListener('click', () => {
+      state.motivation.showBanner = false;
+      saveData();
+      renderMotivationBanner();
+      showToast('بنر انگیزشی مخفی شد', 'info');
+    });
+
+    $('motivation-banner-toggle').addEventListener('change', (e) => {
+      state.motivation.showBanner = e.target.checked;
+      saveData();
+      renderMotivationBanner();
+    });
+
+    $('personal-quote-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const text = $('personal-quote-input').value.trim();
+      if (!text) return;
+
+      if (editingPersonalQuoteId) {
+        const target = state.motivation.personalQuotes.find(q => q.id === editingPersonalQuoteId);
+        if (target) {
+          target.text = text;
+          showToast('جمله شخصی ویرایش شد ✨', 'success');
+        }
+        resetPersonalQuoteForm();
+      } else {
+        const newQuote = {
+          id: 'q-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+          text
+        };
+        state.motivation.personalQuotes.unshift(newQuote);
+        const todayKey = getTodayKey();
+        state.motivation.dailyQuotesByDate[todayKey] = newQuote.id;
+        $('personal-quote-input').value = '';
+        showToast('جمله اضافه شد و به‌عنوان جمله امروز ثبت گردید ✨', 'success');
+      }
+
+      saveData();
+      renderMotivationBanner();
+      renderMotivationModal();
+    });
+
+    function getActiveFolder() {
+      return state.folders.find(f => f.id === activeFolderId) || null;
+    }
+
+    $('task-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const folder = getActiveFolder();
+      if (!folder) return;
+
+      const title = $('task-title-input').value.trim();
+      if (!title) return;
+
+      folder.tasks.unshift({
+        id: 't-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        title,
+        priority: $('task-priority-input').value,
+        note: $('task-note-input').value.trim(),
+        status: 'pending',
+        createdAt: Date.now()
+      });
+
+      saveData();
+      $('task-title-input').value = '';
+      $('task-note-input').value = '';
+      renderTasksView();
+      showToast('کار جدید ثبت شد', 'success');
+    });
+
+    function setTaskStatus(taskId, status) {
+      const folder = getActiveFolder();
+      if (!folder) return;
+      const t = folder.tasks.find(x => x.id === taskId);
+      if (!t) return;
+      t.status = status;
+      if (status === 'done' || status === 'pending') {
+        t.failReason = '';
+      }
+      saveData();
+      renderTasksView();
+
+      if (status === 'done') showToast('انجام شد! آفرین ✅', 'success');
+      else if (status === 'missed') showToast('به عنوان انجام‌نشده ثبت شد ❌', 'error');
+      else showToast('به حالت در انتظار برگشت ⏳', 'info');
+    }
+
+    function deleteTask(taskId) {
+      const folder = getActiveFolder();
+      if (!folder) return;
+      openConfirm('حذف کار', 'این کار از داخل پوشه حذف شود؟', () => {
+        folder.tasks = folder.tasks.filter(x => x.id !== taskId);
+        saveData();
+        renderTasksView();
+        showToast('کار حذف شد', 'info');
+      });
+    }
+
+    function deleteFolder(folderId) {
+      const f = state.folders.find(x => x.id === folderId);
+      if (!f) return;
+      openConfirm(
+        'حذف پوشه',
+        `پوشه «${f.name}» همراه با تمام کارهای داخل آن (${toFaNum(f.tasks.length)} کار) حذف شود؟`,
+        () => {
+          state.folders = state.folders.filter(x => x.id !== folderId);
+          saveData();
+          renderFoldersView();
+          showToast('پوشه حذف شد', 'info');
+        }
+      );
+    }
+
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentFilter = btn.dataset.filter;
+        updateFilterButtons();
+        renderTasksListOnly();
+      });
+    });
+
+    function updateFilterButtons() {
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        const active = btn.dataset.filter === currentFilter;
+        btn.className = active
+          ? 'filter-btn px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition bg-indigo-600 text-white shadow-sm'
+          : 'filter-btn px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800';
+      });
+    }
+
+    $('task-search-input').addEventListener('input', (e) => {
+      searchQuery = e.target.value.trim().toLowerCase();
+      renderTasksListOnly();
+    });
+
+    $('export-json-btn').addEventListener('click', () => {
+      try {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `my-folders-backup-${new Date().toISOString().split('T')[0]}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('فایل پشتیبان دانلود شد', 'success');
+      } catch {
+        showToast('خطا در ایجاد فایل پشتیبان.', 'error');
+      }
+    });
+
+    $('import-json-btn').addEventListener('click', () => {
+      $('import-json-input').click();
+    });
+
+    $('import-json-input').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (!parsed || !Array.isArray(parsed.folders)) throw new Error('Invalid');
+          state = {
+            folders: parsed.folders,
+            profile: {
+              name: (parsed.profile && parsed.profile.name) ? parsed.profile.name : 'پروفایل من',
+              photo: (parsed.profile && parsed.profile.photo) ? parsed.profile.photo : ''
+            },
+            motivation: normalizeMotivation(parsed.motivation)
+          };
+          saveData();
+          renderProfileHeader();
+          renderMotivationBanner();
+          goHome();
+          showToast('اطلاعات با موفقیت بازیابی شد', 'success');
+        } catch {
+          showToast('فایل انتخاب‌شده معتبر نیست.', 'error');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    function renderFoldersView() {
+      let totalTasks = 0;
+      let totalDone = 0;
+      state.folders.forEach(f => {
+        totalTasks += f.tasks.length;
+        totalDone += f.tasks.filter(t => t.status === 'done').length;
+      });
+      const pct = totalTasks > 0 ? Math.round((totalDone / totalTasks) * 100) : 0;
+
+      $('global-stat-folders').textContent = toFaNum(state.folders.length);
+      $('global-stat-tasks').textContent = toFaNum(totalTasks);
+      $('global-stat-done').textContent = toFaNum(totalDone);
+      $('global-stat-percent').textContent = `${toFaNum(pct)}٪`;
+      $('global-progress-bar').style.width = `${pct}%`;
+
+      const grid = $('folders-grid');
+      if (state.folders.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full text-center py-14 px-4 bg-white dark:bg-slate-900 border border-dashed border-slate-200 dark:border-slate-800 rounded-3xl">
+            <p class="text-sm font-bold text-slate-600 dark:text-slate-300">هنوز پوشه‌ای نساخته‌اید!</p>
+            <p class="text-xs text-slate-400 mt-1">روی دکمه «پوشه جدید» بزنید و اولین پوشه (مثلاً: روز ۱) را بسازید.</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = '';
+      state.folders.forEach(folder => {
+        const c = getColorMeta(folder.color);
+        const total = folder.tasks.length;
+        const done = folder.tasks.filter(t => t.status === 'done').length;
+        const missed = folder.tasks.filter(t => t.status === 'missed').length;
+        const pending = folder.tasks.filter(t => t.status === 'pending').length;
+        const donePct = total > 0 ? Math.round((done / total) * 100) : 0;
+        const missedPct = total > 0 ? Math.round((missed / total) * 100) : 0;
+
+        const card = document.createElement('div');
+        card.className = `group bg-white dark:bg-slate-900 border ${c.border} rounded-3xl p-4 sm:p-5 shadow-sm hover:shadow-md transition-all duration-200 flex flex-col justify-between gap-4 cursor-pointer`;
+
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-12 h-12 rounded-2xl ${c.bg} ${c.text} flex items-center justify-center text-2xl shrink-0">
+                ${escapeHtml(folder.icon || '📁')}
+              </div>
+              <div class="min-w-0">
+                <h3 class="font-extrabold text-base truncate group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition">${escapeHtml(folder.name)}</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${toFaNum(total)} کار ثبت‌شده</p>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-1 shrink-0" onclick="event.stopPropagation()">
+              <button class="btn-edit-folder p-2 rounded-xl text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 transition" title="ویرایش پوشه">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                </svg>
+              </button>
+              <button class="btn-delete-folder p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition" title="حذف پوشه">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between text-[11px] font-semibold">
+              <span class="text-slate-500 dark:text-slate-400">پیشرفت پوشه</span>
+              <span class="text-emerald-600 dark:text-emerald-400 font-extrabold">${toFaNum(donePct)}٪</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden flex">
+              <div class="h-full bg-emerald-500 transition-all duration-300" style="width: ${donePct}%"></div>
+              <div class="h-full bg-rose-400 transition-all duration-300" style="width: ${missedPct}%"></div>
+            </div>
+
+            <div class="flex items-center justify-between text-[11px] pt-1 text-slate-600 dark:text-slate-300">
+              <span>✅ ${toFaNum(done)} انجام‌شده</span>
+              <span>❌ ${toFaNum(missed)} نشده</span>
+              <span>⏳ ${toFaNum(pending)} انتظار</span>
+            </div>
+          </div>
+        `;
+
+        card.addEventListener('click', () => enterFolder(folder.id));
+        card.querySelector('.btn-edit-folder').addEventListener('click', (e) => {
+          e.stopPropagation();
+          openFolderModal(folder);
+        });
+        card.querySelector('.btn-delete-folder').addEventListener('click', (e) => {
+          e.stopPropagation();
+          deleteFolder(folder.id);
+        });
+
+        grid.appendChild(card);
+      });
+    }
+
+    function renderTasksView() {
+      const folder = getActiveFolder();
+      if (!folder) { goHome(); return; }
+
+      const c = getColorMeta(folder.color);
+      $('breadcrumb-folder-name').textContent = folder.name;
+      $('active-folder-title').textContent = folder.name;
+      $('active-folder-icon').textContent = folder.icon || '📁';
+      $('active-folder-icon').className = `w-12 h-12 rounded-2xl flex items-center justify-center text-2xl shrink-0 ${c.bg} ${c.text}`;
+
+      const total = folder.tasks.length;
+      const done = folder.tasks.filter(t => t.status === 'done').length;
+      const missed = folder.tasks.filter(t => t.status === 'missed').length;
+      const pending = folder.tasks.filter(t => t.status === 'pending').length;
+      const donePct = total > 0 ? Math.round((done / total) * 100) : 0;
+      const missedPct = total > 0 ? Math.round((missed / total) * 100) : 0;
+
+      $('active-folder-subtitle').textContent = `${toFaNum(total)} کار در این پوشه`;
+      $('folder-progress-pct').textContent = `${toFaNum(donePct)}٪`;
+      $('folder-bar-done').style.width = `${donePct}%`;
+      $('folder-bar-missed').style.width = `${missedPct}%`;
+      $('fstat-total').textContent = toFaNum(total);
+      $('fstat-done').textContent = toFaNum(done);
+      $('fstat-missed').textContent = toFaNum(missed);
+      $('fstat-pending').textContent = toFaNum(pending);
+
+      renderTasksListOnly();
+    }
+
+    function renderTasksListOnly() {
+      const folder = getActiveFolder();
+      if (!folder) return;
+
+      const container = $('tasks-list');
+      const filtered = folder.tasks.filter(t => {
+        const matchFilter = currentFilter === 'all' || t.status === currentFilter;
+        const matchSearch = !searchQuery ||
+          t.title.toLowerCase().includes(searchQuery) ||
+          (t.note && t.note.toLowerCase().includes(searchQuery));
+        return matchFilter && matchSearch;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-12 px-4 bg-white dark:bg-slate-900 border border-dashed border-slate-200 dark:border-slate-800 rounded-3xl">
+            <p class="text-sm font-semibold text-slate-500 dark:text-slate-400">هیچ کاری در این بخش نیست.</p>
+            <p class="text-xs text-slate-400 mt-1">از کادر بالا یک کار جدید داخل پوشه ثبت کنید.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = '';
+      filtered.forEach(task => {
+        const isDone = task.status === 'done';
+        const isMissed = task.status === 'missed';
+        const p = PRIORITY_META[task.priority] || PRIORITY_META.medium;
+
+        let cardCls = 'bg-white dark:bg-slate-900 border-slate-200/80 dark:border-slate-800';
+        let iconHtml = `<span class="text-base leading-none" title="در انتظار">⏳</span>`;
+        let badgeHtml = `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-300">در انتظار</span>`;
+
+        if (isDone) {
+          cardCls = 'bg-emerald-50/80 dark:bg-emerald-950/25 border-emerald-200 dark:border-emerald-900/60';
+          iconHtml = `<span class="text-base leading-none" title="انجام شد">✅</span>`;
+          badgeHtml = `<span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-700 dark:bg-emerald-900/60 dark:text-emerald-300">انجام شد</span>`;
+        } else if (isMissed) {
+          cardCls = 'bg-rose-50/80 dark:bg-rose-950/25 border-rose-200 dark:border-rose-900/60';
+          iconHtml = `<span class="text-base leading-none" title="انجام نشد">❌</span>`;
+          badgeHtml = `<span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-rose-100 text-rose-700 dark:bg-rose-900/60 dark:text-rose-300">انجام نشد</span>`;
+        }
+
+        const item = document.createElement('div');
+        item.className = `border rounded-2xl p-3.5 sm:p-4 shadow-sm transition-all duration-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-fade ${cardCls}`;
+
+        item.innerHTML = `
+          <div class="flex items-start gap-3 min-w-0 flex-1 cursor-pointer task-clickable" title="برای پاسخ به «این کار را انجام دادی؟» کلیک کنید">
+            <div class="mt-0.5 w-6 h-6 flex items-center justify-center shrink-0">${iconHtml}</div>
+            <div class="min-w-0 flex-1">
+              <p class="text-sm sm:text-[15px] font-semibold break-words ${isDone ? 'line-through text-slate-500 dark:text-slate-400' : ''}">${escapeHtml(task.title)}</p>
+              ${task.note ? `<p class="text-xs text-slate-500 dark:text-slate-400 mt-1 break-words">${escapeHtml(task.note)}</p>` : ''}
+              ${isMissed && task.failReason ? `
+                <div class="mt-2 flex flex-wrap items-center gap-2 bg-rose-100/80 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800/70 rounded-xl px-3 py-1.5 text-xs text-rose-800 dark:text-rose-200">
+                  <span class="font-bold shrink-0">دلیل:</span>
+                  <span class="break-words">${escapeHtml(task.failReason)}</span>
+                  <button type="button" class="btn-edit-reason mr-auto text-[11px] font-bold underline text-rose-700 dark:text-rose-300 hover:opacity-80 shrink-0">
+                    ویرایش دلیل
+                  </button>
+                </div>
+              ` : ''}
+              <div class="flex flex-wrap items-center gap-1.5 mt-2">
+                ${badgeHtml}
+                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md ${p.cls}">اولویت: ${p.label}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-end gap-1.5 shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100 dark:border-slate-800/70">
+            <button class="btn-done px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1 transition active:scale-95 ${
+              isDone
+                ? 'bg-emerald-600 text-white shadow-sm'
+                : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:hover:bg-emerald-900/70 dark:text-emerald-300'
+            }" title="انجام شد">
+              <span>✅</span>
+              <span class="hidden sm:inline">انجام شد</span>
+            </button>
+
+            <button class="btn-missed px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1 transition active:scale-95 ${
+              isMissed
+                ? 'bg-rose-600 text-white shadow-sm'
+                : 'bg-rose-50 hover:bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:hover:bg-rose-900/70 dark:text-rose-300'
+            }" title="انجام نشد">
+              <span>❌</span>
+              <span class="hidden sm:inline">انجام نشد</span>
+            </button>
+
+            <button class="btn-delete p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition" title="حذف کار">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+              </svg>
+            </button>
+          </div>
+        `;
+
+        item.querySelector('.task-clickable').addEventListener('click', () => openStatusModal(task));
+        const editReasonBtn = item.querySelector('.btn-edit-reason');
+        if (editReasonBtn) {
+          editReasonBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            openFailReasonModal(task.id, 'edit');
+          });
+        }
+        item.querySelector('.btn-done').addEventListener('click', () => {
+          setTaskStatus(task.id, task.status === 'done' ? 'pending' : 'done');
+        });
+        item.querySelector('.btn-missed').addEventListener('click', () => {
+          if (task.status === 'missed') {
+            setTaskStatus(task.id, 'pending');
+          } else {
+            openFailReasonModal(task.id, 'status');
+          }
+        });
+        item.querySelector('.btn-delete').addEventListener('click', () => deleteTask(task.id));
+
+        container.appendChild(item);
+      });
+    }
+
+    function renderCurrentView() {
+      if (activeFolderId) renderTasksView();
+      else renderFoldersView();
+    }
+
+    // ----- Init -----
+    applyTheme();
+    renderDate();
+    loadData();
+    renderProfileHeader();
+    renderMotivationBanner();
+    renderFoldersView();
+  </script>
+</body>
+</html>
